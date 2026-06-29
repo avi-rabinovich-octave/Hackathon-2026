@@ -25,6 +25,7 @@ async function init() {
   if (!document.getElementById('login-view') && layouts.length > 0) {
     document.getElementById('main-view').classList.add('visible');
     openLayout(layouts[0].id);
+    runDemo();
   }
 }
 
@@ -273,28 +274,34 @@ function buildSlot(slotDef) {
 // ─── Camera Assignment ────────────────────────────────────────────────────────
 function clearSlot(slot) {
   delete slot.dataset.cameraId;
+  if (slot._decayTimer) { clearInterval(slot._decayTimer); slot._decayTimer = null; }
+  slot.classList.remove('score-border-high', 'score-border-med', 'score-border-low');
+  const isAi = slot.dataset.slotType === 'ai';
   slot.innerHTML = `
+    ${isAi ? '<div class="ai-badge">AI</div>' : ''}
     <div class="slot-placeholder">
-      <div class="placeholder-box">
+      <div class="placeholder-box ${isAi ? 'placeholder-icon' : ''}">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32"><path d="M27.144 15.683v0.669c-0.002 0.637-0.337 1.226-0.884 1.553l-21.388 12.451c-1.29 0.765-1.96 0.765-2.533 0.43l-0.597-0.335c-0.532-0.318-0.866-0.886-0.884-1.505v-25.857c0.002-0.637 0.337-1.226 0.884-1.553l0.597-0.335c0.574-0.335 1.243-0.335 2.916 0.645l21.006 12.283c0.547 0.327 0.882 0.916 0.884 1.553z"/></svg>
       </div>
-      <div class="placeholder-text">Drag and drop sensor or double click to display</div>
+      <div class="placeholder-text">${isAi ? 'AI Managed' : 'Drag and drop sensor or double click to display'}</div>
     </div>`;
 
-  slot.addEventListener('dragover', e => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-    slot.classList.add('drag-over-allowed');
-  });
-  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over-allowed'));
-  slot.addEventListener('drop', e => {
-    e.preventDefault();
-    slot.classList.remove('drag-over-allowed');
-    if (draggedCameraId) assignCameraToSlot(draggedCameraId, slot);
-  });
+  if (!isAi) {
+    slot.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      slot.classList.add('drag-over-allowed');
+    });
+    slot.addEventListener('dragleave', () => slot.classList.remove('drag-over-allowed'));
+    slot.addEventListener('drop', e => {
+      e.preventDefault();
+      slot.classList.remove('drag-over-allowed');
+      if (draggedCameraId) assignCameraToSlot(draggedCameraId, slot);
+    });
+  }
 }
 
-function assignCameraToSlot(cameraId, slot) {
+function assignCameraToSlot(cameraId, slot, { score = null, label = null, decay = 0 } = {}) {
   const camera = cameras.find(c => c.id === cameraId);
   if (!camera) return;
 
@@ -320,6 +327,18 @@ function assignCameraToSlot(cameraId, slot) {
   video.play().catch(() => {});
   slot.appendChild(video);
 
+  // Score visuals (AI demo)
+  const scoreClass = score != null ? (score >= 80 ? 'score-high' : score >= 55 ? 'score-med' : 'score-low') : null;
+  const severityLabel = score != null ? (score >= 80 ? 'HIGH' : score >= 55 ? 'MED' : 'LOW') : null;
+  if (scoreClass) slot.classList.add('score-border-' + scoreClass.replace('score-', ''));
+
+  const headerBadgesHtml = score != null
+    ? `<div class="slot-score-badges">
+         <span class="severity-badge ${scoreClass}">${severityLabel}</span>
+         <span class="severity-score">${score}</span>
+       </div>`
+    : '';
+
   // Overlay
   const overlay = document.createElement('div');
   overlay.className = 'slot-overlay';
@@ -329,6 +348,7 @@ function assignCameraToSlot(cameraId, slot) {
         <div class="heartBeatIndicator Live"></div>
         <div class="slot-cam-name">${camera.name}</div>
       </div>
+      ${headerBadgesHtml}
       <div class="slot-header-btns">
         <button class="slot-enlarge-button" title="Expand">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z"/></svg>
@@ -339,7 +359,6 @@ function assignCameraToSlot(cameraId, slot) {
       </div>
     </div>
     <div class="slot-bottom-container">
-      <select class="PTZ-presets-select"><option>PTZ Preset</option></select>
       <div class="alarm-recording-button-container">REC</div>
       <div class="live-indicator"><span class="live-dot-inner">●</span>&nbsp;Live</div>
     </div>`;
@@ -347,7 +366,58 @@ function assignCameraToSlot(cameraId, slot) {
 
   overlay.querySelector('[title="Close"]').addEventListener('click', () => clearSlot(slot));
 
+  // Flash border on AI-driven assignment
+  if (score != null) {
+    slot.classList.add('slot-alert-flash');
+    slot.addEventListener('animationend', () => slot.classList.remove('slot-alert-flash'), { once: true });
+  }
+
+  // Score decay
+  if (score != null && decay > 0) {
+    let current = score;
+    if (slot._decayTimer) clearInterval(slot._decayTimer);
+    slot._decayTimer = setInterval(() => {
+      current = Math.max(0, current - decay);
+      const cls = current >= 80 ? 'score-high' : current >= 55 ? 'score-med' : 'score-low';
+      const lbl = current >= 80 ? 'HIGH' : current >= 55 ? 'MED' : 'LOW';
+
+      // Update badge text + class
+      const badge = overlay.querySelector('.severity-badge');
+      const num   = overlay.querySelector('.severity-score');
+      if (badge) { badge.textContent = lbl; badge.className = `severity-badge ${cls}`; }
+      if (num)   num.textContent = current;
+
+      // Update slot border
+      slot.classList.remove('score-border-high', 'score-border-med', 'score-border-low');
+      slot.classList.add('score-border-' + cls.replace('score-', ''));
+
+      if (current <= 0) {
+        clearInterval(slot._decayTimer);
+        slot._decayTimer = null;
+        clearSlot(slot);
+      }
+    }, 1000);
+  }
+
   slot.dataset.cameraId = cameraId;
+}
+
+// ─── Demo playback ────────────────────────────────────────────────────────────
+async function runDemo() {
+  let data;
+  try { data = await fetch('demo.json').then(r => r.json()); }
+  catch { return; }
+
+  data.events.forEach(ev => {
+    setTimeout(() => {
+      const tab = openTabs.find(t => t.layoutId === activeTabId);
+      if (!tab) return;
+      const slots = tab.gridEl.querySelectorAll('.video-slot');
+      const slot = slots[ev.slot - 1];
+      if (!slot || slot.dataset.slotType !== 'ai') return;
+      assignCameraToSlot(ev.cameraId, slot, { score: ev.score, label: ev.label, decay: ev.decay ?? 0 });
+    }, ev.t * 1000);
+  });
 }
 
 function assignToFirstStaticSlot(cameraId) {

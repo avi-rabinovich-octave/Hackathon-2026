@@ -748,6 +748,62 @@ body {
 }
 
 /* Slot overlay */
+/* ── AI Score badges (demo mode) ────────────────────────────────────────── */
+.slot-score-badges {
+  display: flex; align-items: center; gap: 4px;
+  flex-shrink: 0; align-self: center; margin-inline: 4px;
+}
+.severity-badge, .ai-type-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px;
+  letter-spacing: 0.6px; line-height: 16px;
+}
+.severity-badge.score-high { background: rgb(236, 80,  68);  color: #fff; }
+.severity-badge.score-med  { background: rgb(245, 158, 11);  color: #fff; }
+.severity-badge.score-low  { background: rgb(234, 179, 8);   color: #111; }
+.ai-type-badge { background: rgb(70, 130, 210); color: #fff; }
+
+/* Score border (persistent inset shadow on the slot) */
+.score-border-high { box-shadow: inset 0 0 0 2px rgba(236, 80,  68,  0.85); }
+.score-border-med  { box-shadow: inset 0 0 0 2px rgba(245, 158, 11,  0.85); }
+.score-border-low  { box-shadow: inset 0 0 0 2px rgba(234, 179, 8,   0.75); }
+
+/* Score bar — sits above bottom-container, full width */
+.score-bar-track {
+  position: absolute;
+  bottom: 26px; left: 0; right: 0;
+  height: 20px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 8px;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 6;
+  pointer-events: none;
+}
+.score-bar-area {
+  flex: 1; height: 4px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 2px; overflow: hidden;
+}
+.score-bar-fill {
+  height: 100%; width: 0;
+  border-radius: 2px;
+  transition: width 1s ease;
+}
+.score-bar-fill.score-high { background: linear-gradient(90deg, rgba(236,80,68,0.5), rgb(236,80,68)); }
+.score-bar-fill.score-med  { background: linear-gradient(90deg, rgba(245,158,11,0.5), rgb(245,158,11)); }
+.score-bar-fill.score-low  { background: linear-gradient(90deg, rgba(234,179,8,0.5),  rgb(234,179,8)); }
+.score-bar-number {
+  font-size: 11px; font-weight: 700; color: #e1e2ea;
+  flex-shrink: 0; min-width: 18px; text-align: right;
+}
+
+@keyframes slot-alert-flash {
+  0%   { outline: 3px solid rgba(236,80,68,0.9); }
+  60%  { outline: 3px solid rgba(236,80,68,0.3); }
+  100% { outline: 3px solid rgba(236,80,68,0); }
+}
+.slot-alert-flash { animation: slot-alert-flash 0.7s ease-out forwards; }
+
 .slot-overlay {
   position: absolute;
   inset: 0;

@@ -1,0 +1,9 @@
+{
+  "events": [
+    { "t": 1,  "cameraId": "cam6", "score": 94, "slot": 1, "decay": 3, "label": "Unauthorized access" },
+    { "t": 5,  "cameraId": "cam8", "score": 81, "slot": 2, "decay": 2, "label": "Loitering detected"  },
+    { "t": 9,  "cameraId": "cam5", "score": 67, "slot": 3, "decay": 1, "label": "Vehicle speeding"    },
+    { "t": 13, "cameraId": "cam9", "score": 52, "slot": 6, "decay": 2, "label": "Crowd forming"       },
+    { "t": 18, "cameraId": "cam9", "score": 32, "slot": 9, "decay": 1, "label": "Crowd forming"       }
+  ]
+}
