@@ -4,12 +4,13 @@
       "name": "Company",
       "children": [
         {
-          "name": "General Cameras",
+          "name": "VIRAT Surveillance",
           "children": [
-            { "id": "cam1", "name": "Lens Camera", "src": "videos/Lens_1635916281556.mp4" },
-            { "id": "cam2", "name": "Bunny", "src": "videos/bunny.mp4" },
-            { "id": "cam3", "name": "Immervision Dewarping", "src": "videos/immervision_dewarping_h265_720p.mp4" },
-            { "id": "cam4", "name": "PTZ Camera", "src": "videos/ptz_h265.mp4" }
+            { "id": "cam5", "name": "Parking Lot",           "iconId": 135,  "src": "videos/VIRAT_S_000001.mp4" },
+            { "id": "cam6", "name": "Street View A",         "iconId": 131,  "src": "videos/VIRAT_S_000200_02_000479_000635.mp4" },
+            { "id": "cam7", "name": "Street View B",         "iconId": 130,  "src": "videos/VIRAT_S_000200_03_000657_000899.mp4" },
+            { "id": "cam8", "name": "Campus Entrance",       "iconId": 129,  "src": "videos/VIRAT_S_010004_06_000547_000715.mp4" },
+            { "id": "cam9", "name": "Outdoor Plaza",         "iconId": 128,   "src": "videos/VIRAT_S_010107_01_000068_000196.mp4" }
           ]
         }
       ]

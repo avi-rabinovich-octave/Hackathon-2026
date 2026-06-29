@@ -76,6 +76,7 @@
 
   <!-- Left icon bar -->
   <div class="icon-bar">
+    <div class="icon-bar-logo" title="HxGN dC3"></div>
     <button class="icon-bar-btn active" title="Cameras">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
         <path d="M18 10.5V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-4.5l4 3V7.5l-4 3z"/>
@@ -152,6 +153,10 @@
         <span class="search-icon">🔍</span>
         <input type="text" placeholder="Search" />
       </div>
+      <div class="layout-subtabs">
+        <button class="layout-subtab active" data-subtab="public">Public</button>
+        <button class="layout-subtab" data-subtab="private">Private</button>
+      </div>
       <div class="tree-container">
         <div id="layout-tree"></div>
       </div>
@@ -179,9 +184,7 @@
     <!-- Grid container (holds one grid per open layout) -->
     <div id="grid-container" style="flex:1; position:relative; overflow:hidden; display:flex; flex-direction:column;">
       <!-- Empty state shown when no tabs are open -->
-      <div id="empty-state" class="empty-state" style="display:none;">
-        <div class="shield-bg">🛡</div>
-      </div>
+      <div id="empty-state" class="empty-state" style="display:none;"></div>
     </div>
 
     <!-- Bottom bar -->
