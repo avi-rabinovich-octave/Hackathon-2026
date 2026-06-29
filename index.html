@@ -10,46 +10,88 @@
 
 <!-- ─── LOGIN ──────────────────────────────────────────────────────────────── -->
 <div id="login-view">
-  <!-- Background shield watermark -->
-  <svg class="login-bg-shield" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M100 10 L180 45 L180 110 C180 160 100 210 100 210 C100 210 20 160 20 110 L20 45 Z"
-          fill="white" opacity="1"/>
-    <path d="M100 30 L165 60 L165 110 C165 150 100 192 100 192 C100 192 35 150 35 110 L35 60 Z"
-          fill="#2d5a3d" opacity="1"/>
+
+  <!-- Organic blob background shapes -->
+  <svg class="login-bg-blob" viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg">
+    <path d="M420 80 C520 120 560 250 520 380 C480 510 360 580 280 560 C200 540 160 460 180 360 C200 260 300 200 340 140 C370 90 380 60 420 80Z"
+          fill="rgba(255,255,255,0.07)"/>
+    <path d="M460 200 C530 260 540 360 490 430 C440 500 350 510 300 470 C250 430 240 350 270 290 C300 230 380 210 420 200 C445 194 450 180 460 200Z"
+          fill="rgba(255,255,255,0.05)"/>
   </svg>
 
   <div class="login-card">
+    <!-- Geometric crystal icon top-right -->
+    <svg class="login-crystal" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="30,5 55,20 55,40 30,55 5,40 5,20" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
+      <polygon points="30,5 55,20 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <polygon points="30,5 5,20 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <polygon points="55,20 55,40 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <polygon points="5,20 5,40 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <polygon points="55,40 30,55 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <polygon points="5,40 30,55 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+    </svg>
+
     <div class="login-header">
+      <!-- Logo: green rounded square with shield -->
       <div class="login-logo">
-        <svg width="22" height="22" viewBox="0 0 24 26" fill="none">
-          <path d="M12 1L22 5.5V13C22 19 12 25 12 25C12 25 2 19 2 13V5.5L12 1Z" fill="#1e2228"/>
-          <path d="M12 4L19 7.5V13C19 17.5 12 22 12 22C12 22 5 17.5 5 13V7.5L12 4Z" fill="#00c9a0"/>
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M16 3L28 8V17C28 24 16 29 16 29C16 29 4 24 4 17V8Z" fill="rgba(0,0,0,0.3)"/>
+          <path d="M16 5L26 9.5V17C26 23 16 27.5 16 27.5C16 27.5 6 23 6 17V9.5Z" fill="rgba(255,255,255,0.15)"/>
+          <!-- leaf/diamond cutout shape -->
+          <path d="M16 10 L20 14 L16 22 L12 14 Z" fill="rgba(0,0,0,0.5)"/>
+          <path d="M12 13 L16 10 L20 13 L16 16 Z" fill="rgba(255,255,255,0.6)"/>
         </svg>
       </div>
       <span class="login-title">HxGN dC3 Web Client</span>
     </div>
 
     <div class="login-field">
-      <span class="field-icon">👤</span>
+      <span class="field-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </span>
       <input type="text" placeholder="Username" id="input-username" />
     </div>
     <div class="login-field">
-      <span class="field-icon">🔒</span>
+      <span class="field-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      </span>
       <input type="password" placeholder="Password" id="input-password" />
     </div>
 
-    <select class="login-select">
-      <option>English</option>
-      <option>Hebrew</option>
-      <option>German</option>
-    </select>
+    <div class="login-select-wrap">
+      <select class="login-select">
+        <option>English</option>
+        <option>Hebrew</option>
+        <option>German</option>
+      </select>
+      <span class="select-arrow">▼</span>
+    </div>
 
     <button class="btn-login" id="btn-login">Login</button>
+
+    <div class="login-or">
+      <span class="or-line"></span>
+      <span class="or-text">OR</span>
+      <span class="or-line"></span>
+    </div>
+
     <button class="btn-sso" id="btn-sso-ad">
-      <span>🏢</span> Login with AD SSO
+      <!-- Microsoft logo -->
+      <svg width="16" height="16" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+      </svg>
+      Login with AD SSO
     </button>
     <button class="btn-sso" id="btn-sso-okta">
-      <span>🔑</span> Login with Okta
+      <!-- Okta logo -->
+      <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="8" cy="8" r="8" fill="#007dc1"/>
+        <circle cx="8" cy="8" r="3.5" fill="white"/>
+      </svg>
+      Login with Okta
     </button>
   </div>
 </div>
