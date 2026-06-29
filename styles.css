@@ -98,7 +98,12 @@ body {
 }
 
 .login-form {
-  padding: 0 calc(100% / 6) 8px;
+  padding: 0 calc(100% / 6) 16px;
+  margin-top: 16px;
+}
+
+.login-header-row {
+  margin-bottom: 16px;
 }
 
 .login-field {
