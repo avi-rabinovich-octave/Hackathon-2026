@@ -152,8 +152,7 @@ body {
   min-width: 0;
 }
 .login-field fieldset legend { padding: 0; font-size: 0.75em; max-width: 0.01px; }
-.login-field:focus-within { border-color: rgba(255,255,255,0.6); }
-.login-field:focus-within fieldset { border-color: rgba(255,255,255,0.6); }
+.login-field:focus-within fieldset { border-color: rgb(102, 167, 122); border-width: 2px; }
 
 .login-select-wrap {
   position: relative;
@@ -199,6 +198,7 @@ body {
   overflow: hidden;
 }
 .login-select-wrap fieldset legend { padding: 0; font-size: 0.75em; max-width: 0.01px; }
+.login-select-wrap:focus-within fieldset { border-color: rgb(102, 167, 122); border-width: 2px; }
 
 .btn-login {
   display: inline-flex;
