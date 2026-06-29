@@ -60,9 +60,9 @@ body {
 .login-header-row {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 8px 8px 0;
+  /* same horizontal padding as .login-form so header aligns with fields */
+  padding: 8px calc(100% / 12) 8px calc(100% / 6);
+  gap: 8px;
 }
 
 .login-header {
@@ -70,6 +70,7 @@ body {
   flex-direction: row;
   align-items: center;
   gap: 16px;
+  flex: 1;
 }
 
 .login-logo {
@@ -90,10 +91,11 @@ body {
 .login-crystal {
   width: 48px; height: 48px;
   flex-shrink: 0;
+  margin-top: 4px;
 }
 
 .login-form {
-  padding: 0 calc(100% / 6) 8px;  /* 2/12 cols on each side ≈ 16.67% */
+  padding: 0 calc(100% / 6) 8px;
 }
 
 .login-field {
@@ -106,7 +108,6 @@ body {
   font-size: 1.14286rem;
   color: white;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.23);
   padding-left: 14px;
   box-sizing: border-box;
 }
@@ -157,7 +158,6 @@ body {
   align-items: center;
   width: 100%;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.23);
   margin-bottom: 16px;
   box-sizing: border-box;
 }
