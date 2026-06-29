@@ -4,95 +4,70 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HxGN dC3 Web Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
 <!-- ─── LOGIN ──────────────────────────────────────────────────────────────── -->
 <div id="login-view">
-
-  <!-- Organic blob background shapes -->
-  <svg class="login-bg-blob" viewBox="0 0 500 600" xmlns="http://www.w3.org/2000/svg">
-    <path d="M420 80 C520 120 560 250 520 380 C480 510 360 580 280 560 C200 540 160 460 180 360 C200 260 300 200 340 140 C370 90 380 60 420 80Z"
-          fill="rgba(255,255,255,0.07)"/>
-    <path d="M460 200 C530 260 540 360 490 430 C440 500 350 510 300 470 C250 430 240 350 270 290 C300 230 380 210 420 200 C445 194 450 180 460 200Z"
-          fill="rgba(255,255,255,0.05)"/>
-  </svg>
-
   <div class="login-card">
-    <!-- Geometric crystal icon top-right -->
-    <svg class="login-crystal" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="30,5 55,20 55,40 30,55 5,40 5,20" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/>
-      <polygon points="30,5 55,20 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-      <polygon points="30,5 5,20 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-      <polygon points="55,20 55,40 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-      <polygon points="5,20 5,40 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-      <polygon points="55,40 30,55 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-      <polygon points="5,40 30,55 30,30" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
-    </svg>
 
-    <div class="login-header">
-      <!-- Logo: green rounded square with shield -->
-      <div class="login-logo">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-          <path d="M16 3L28 8V17C28 24 16 29 16 29C16 29 4 24 4 17V8Z" fill="rgba(0,0,0,0.3)"/>
-          <path d="M16 5L26 9.5V17C26 23 16 27.5 16 27.5C16 27.5 6 23 6 17V9.5Z" fill="rgba(255,255,255,0.15)"/>
-          <!-- leaf/diamond cutout shape -->
-          <path d="M16 10 L20 14 L16 22 L12 14 Z" fill="rgba(0,0,0,0.5)"/>
-          <path d="M12 13 L16 10 L20 13 L16 16 Z" fill="rgba(255,255,255,0.6)"/>
-        </svg>
+    <!-- Header row: logo + title | crystal icon -->
+    <div class="login-header-row">
+      <div class="login-header">
+        <img class="login-logo" src="data:image/svg+xml,%3csvg%20width='1024'%20height='1024'%20viewBox='0%200%201024%201024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M0%20320C0%20143.269%20143.269%200%20320%200H704C880.731%200%201024%20143.269%201024%20320V704C1024%20880.731%20880.731%201024%20704%201024H320C143.269%201024%200%20880.731%200%20704V320Z'%20fill='%238DDDA4'/%3e%3cpath%20d='M407.52%20182.843L359.119%20194.791C359.119%20212.115%20358.521%20279.141%20358.521%20394.316C358.521%20521.558%20458.91%20635.658%20512.091%20671.501C632.079%20584.522%20670.044%20448.877%20671.04%20393.121C568.859%20369.226%20452.934%20287.385%20407.52%20182.843Z'%20fill='url(%23paint0_linear_2221_4859)'/%3e%3cpath%20d='M827%20236.607V356.681C575.432%20371.615%20488.588%20240.59%20446.361%20173.285L552.725%20147C657.894%20242.581%20767.245%20233.222%20827%20236.607Z'%20fill='url(%23paint1_linear_2221_4859)'/%3e%3cpath%20d='M308.925%20207.336L193%20236.01V400.29C193%20577.592%20311.713%20716.703%20371.07%20764.095L472.056%20699.578C334.022%20577.115%20313.107%20481.534%20308.925%20400.29V207.336Z'%20fill='url(%23paint2_linear_2221_4859)'/%3e%3cpath%20d='M547.347%20699.578C685.381%20577.115%20706.295%20477.949%20710.478%20396.705C730.994%20399.294%20782.901%20403.277%20826.402%20398.498C826.402%20575.8%20707.689%20716.703%20648.333%20764.095L547.347%20699.578Z'%20fill='url(%23paint3_linear_2221_4859)'/%3e%3cpath%20d='M512.091%20731.239L407.52%20797.548L512.091%20877L614.87%20797.548L512.091%20731.239Z'%20fill='url(%23paint4_linear_2221_4859)'/%3e%3cdefs%3e%3clinearGradient%20id='paint0_linear_2221_4859'%20x1='193'%20y1='512'%20x2='827'%20y2='512'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.825'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='1'%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3c/linearGradient%3e%3clinearGradient%20id='paint1_linear_2221_4859'%20x1='193'%20y1='512'%20x2='827'%20y2='512'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.825'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='1'%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3c/linearGradient%3e%3clinearGradient%20id='paint2_linear_2221_4859'%20x1='193'%20y1='512'%20x2='827'%20y2='512'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.825'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='1'%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3c/linearGradient%3e%3clinearGradient%20id='paint3_linear_2221_4859'%20x1='193'%20y1='512'%20x2='827'%20y2='512'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.825'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='1'%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3c/linearGradient%3e%3clinearGradient%20id='paint4_linear_2221_4859'%20x1='193'%20y1='512'%20x2='827'%20y2='512'%20gradientUnits='userSpaceOnUse'%3e%3cstop%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.5'%20stop-color='%230D0D0D'/%3e%3cstop%20offset='0.825'%20stop-color='%230D0D0D'%20stop-opacity='0.6'/%3e%3cstop%20offset='1'%20stop-color='%230D0D0D'%20stop-opacity='0.4'/%3e%3c/linearGradient%3e%3c/defs%3e%3c/svg%3e" alt="HxGN dC3 Web Client" height="85">
+        <h2 class="login-title">HxGN dC3 Web Client</h2>
       </div>
-      <span class="login-title">HxGN dC3 Web Client</span>
+      <img class="login-crystal" src="data:image/svg+xml,%3csvg%20width='48'%20height='48'%20viewBox='0%200%2048%2048'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='M24.055%2023.2696V3L5.37%2013.4087L5%2013.5913V34.4087H17.025L23.13%2045L42%2034.4087V13.2261L24.055%2023.2696ZM24.055%2041.5304V34.4087H28.31L24.055%2041.5304ZM24.055%2033.6783V24.1826L39.965%2015.2348L28.865%2033.4957L24.055%2033.6783ZM39.225%2034.4087L25.35%2042.2609L29.975%2034.4087H39.225ZM30.53%2033.6783L40.705%2016.8783V33.6783H30.53ZM22.76%2034.4087V41.5304L18.505%2034.4087H22.76ZM14.25%2029.6609L16.655%2033.6783H7.22L14.25%2029.6609ZM11.475%2024.913L13.88%2028.9304L6.85%2032.9478L11.475%2024.913ZM11.66%2022.9043L6.665%2014.3217L22.02%205.73913L11.66%2022.9043ZM22.575%206.10435V24L14.805%2028.3826L12.03%2023.8174L22.575%206.10435ZM10.92%2024.1826L5.925%2032.5826V15.6L10.92%2024.1826ZM22.76%2024.913V33.6783H18.135L15.36%2029.113L22.76%2024.913Z'%20fill='black'/%3e%3c/svg%3e" alt="Icon" style="filter:invert(1);">
     </div>
 
-    <div class="login-field">
-      <span class="field-icon">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-      </span>
-      <input type="text" placeholder="Username" id="input-username" />
-    </div>
-    <div class="login-field">
-      <span class="field-icon">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-      </span>
-      <input type="password" placeholder="Password" id="input-password" />
+    <!-- Form -->
+    <div class="login-form">
+      <div class="login-field">
+        <span class="field-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4"/></svg>
+        </span>
+        <input type="text" placeholder="Username" id="input-username" />
+        <fieldset><legend><span>​</span></legend></fieldset>
+      </div>
+      <div class="login-field">
+        <span class="field-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2m-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2m3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1z"/></svg>
+        </span>
+        <input type="password" placeholder="Password" id="input-password" />
+        <fieldset><legend><span>​</span></legend></fieldset>
+      </div>
+
+      <div class="login-select-wrap">
+        <select class="login-select" id="language-select">
+          <option value="en-US">English</option>
+          <option value="he">Hebrew</option>
+          <option value="de">German</option>
+        </select>
+        <svg class="select-arrow-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        <fieldset><legend><span>​</span></legend></fieldset>
+      </div>
+
+      <button class="btn-login" id="btn-login">Login</button>
+
+      <div class="login-or">
+        <hr class="or-line">
+        <p class="or-text"><span>OR</span></p>
+        <hr class="or-line">
+      </div>
+
+      <button class="btn-sso" id="btn-sso-ad">
+        <img src="data:image/svg+xml,%3csvg%20enable-background='new%200%200%202499.6%202500'%20viewBox='0%200%202499.6%202500'%20xmlns='http://www.w3.org/2000/svg'%3e%3cpath%20d='m1187.9%201187.9h-1187.9v-1187.9h1187.9z'%20fill='%23f1511b'/%3e%3cpath%20d='m2499.6%201187.9h-1188v-1187.9h1187.9v1187.9z'%20fill='%2380cc28'/%3e%3cpath%20d='m1187.9%202500h-1187.9v-1187.9h1187.9z'%20fill='%2300adef'/%3e%3cpath%20d='m2499.6%202500h-1188v-1187.9h1187.9v1187.9z'%20fill='%23fbbc09'/%3e%3c/svg%3e" width="20" alt="">
+        <span>Login with AD SSO</span>
+      </button>
+      <button class="btn-sso" id="btn-sso-okta">
+        <img src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='utf-8'?%3e%3csvg%20width='800px'%20height='800px'%20viewBox='0%200%2016%2016'%20xmlns='http://www.w3.org/2000/svg'%20fill='none'%3e%3cpath%20fill='%23007DC1'%20d='M8%201C4.143%201%201%204.12%201%208s3.121%207%207%207%207-3.121%207-7-3.143-7-7-7zm0%2010.5c-1.94%200-3.5-1.56-3.5-3.5S6.06%204.5%208%204.5s3.5%201.56%203.5%203.5-1.56%203.5-3.5%203.5z'/%3e%3c/svg%3e" width="28" alt="">
+        <span>Login with Okta</span>
+      </button>
     </div>
 
-    <div class="login-select-wrap">
-      <select class="login-select">
-        <option>English</option>
-        <option>Hebrew</option>
-        <option>German</option>
-      </select>
-      <span class="select-arrow">▼</span>
-    </div>
-
-    <button class="btn-login" id="btn-login">Login</button>
-
-    <div class="login-or">
-      <span class="or-line"></span>
-      <span class="or-text">OR</span>
-      <span class="or-line"></span>
-    </div>
-
-    <button class="btn-sso" id="btn-sso-ad">
-      <!-- Microsoft logo -->
-      <svg width="16" height="16" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">
-        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-      </svg>
-      Login with AD SSO
-    </button>
-    <button class="btn-sso" id="btn-sso-okta">
-      <!-- Okta logo -->
-      <svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="8" cy="8" r="8" fill="#007dc1"/>
-        <circle cx="8" cy="8" r="3.5" fill="white"/>
-      </svg>
-      Login with Okta
-    </button>
   </div>
 </div>
 
