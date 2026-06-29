@@ -1,0 +1,41 @@
+[
+  {
+    "id": "l1",
+    "name": "2X2",
+    "rows": 2,
+    "cols": 2,
+    "slots": [
+      { "index": 0, "type": "ai" },
+      { "index": 1, "type": "static" },
+      { "index": 2, "type": "static" },
+      { "index": 3, "type": "ai" }
+    ]
+  },
+  {
+    "id": "l2",
+    "name": "3X3",
+    "rows": 3,
+    "cols": 3,
+    "slots": [
+      { "index": 0, "type": "ai" },
+      { "index": 1, "type": "ai" },
+      { "index": 2, "type": "static" },
+      { "index": 3, "type": "ai" },
+      { "index": 4, "type": "ai" },
+      { "index": 5, "type": "static" },
+      { "index": 6, "type": "static" },
+      { "index": 7, "type": "ai" },
+      { "index": 8, "type": "static" }
+    ]
+  },
+  {
+    "id": "l3",
+    "name": "1X2",
+    "rows": 1,
+    "cols": 2,
+    "slots": [
+      { "index": 0, "type": "ai" },
+      { "index": 1, "type": "static" }
+    ]
+  }
+]

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HxGN dC3 Web Client</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ─── LOGIN ──────────────────────────────────────────────────────────────── -->
+<div id="login-view">
+  <!-- Background shield watermark -->
+  <svg class="login-bg-shield" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 10 L180 45 L180 110 C180 160 100 210 100 210 C100 210 20 160 20 110 L20 45 Z"
+          fill="white" opacity="1"/>
+    <path d="M100 30 L165 60 L165 110 C165 150 100 192 100 192 C100 192 35 150 35 110 L35 60 Z"
+          fill="#2d5a3d" opacity="1"/>
+  </svg>
+
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo">
+        <svg width="22" height="22" viewBox="0 0 24 26" fill="none">
+          <path d="M12 1L22 5.5V13C22 19 12 25 12 25C12 25 2 19 2 13V5.5L12 1Z" fill="#1e2228"/>
+          <path d="M12 4L19 7.5V13C19 17.5 12 22 12 22C12 22 5 17.5 5 13V7.5L12 4Z" fill="#00c9a0"/>
+        </svg>
+      </div>
+      <span class="login-title">HxGN dC3 Web Client</span>
+    </div>
+
+    <div class="login-field">
+      <span class="field-icon">👤</span>
+      <input type="text" placeholder="Username" id="input-username" />
+    </div>
+    <div class="login-field">
+      <span class="field-icon">🔒</span>
+      <input type="password" placeholder="Password" id="input-password" />
+    </div>
+
+    <select class="login-select">
+      <option>English</option>
+      <option>Hebrew</option>
+      <option>German</option>
+    </select>
+
+    <button class="btn-login" id="btn-login">Login</button>
+    <button class="btn-sso" id="btn-sso-ad">
+      <span>🏢</span> Login with AD SSO
+    </button>
+    <button class="btn-sso" id="btn-sso-okta">
+      <span>🔑</span> Login with Okta
+    </button>
+  </div>
+</div>
+
+<!-- ─── MAIN VIEW ───────────────────────────────────────────────────────────── -->
+<div id="main-view">
+
+  <!-- Left icon bar -->
+  <div class="icon-bar">
+    <button class="icon-bar-btn active" title="Cameras">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M18 10.5V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-4.5l4 3V7.5l-4 3z"/>
+      </svg>
+    </button>
+    <button class="icon-bar-btn" title="Layouts">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>
+      </svg>
+    </button>
+    <button class="icon-bar-btn" title="Maps">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3zm6 13.22l-6-3V6.78l6 3v6.44z"/>
+      </svg>
+    </button>
+    <button class="icon-bar-btn" title="Global">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+    </button>
+
+    <div class="icon-bar-spacer"></div>
+
+    <button class="icon-bar-btn" title="Alarms">🔔</button>
+    <button class="icon-bar-btn" title="User">👤</button>
+    <button class="icon-bar-btn" title="Menu">⋮</button>
+    <button class="icon-bar-btn" title="Collapse">◀</button>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span>Content List</span>
+      <button title="Collapse">❮</button>
+    </div>
+
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" data-panel="panel-cameras" title="Cameras">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18 10.5V6a2 2 0 00-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-4.5l4 3V7.5l-4 3z"/>
+        </svg>
+      </button>
+      <button class="sidebar-tab" data-panel="panel-layouts" title="Layouts">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/>
+        </svg>
+      </button>
+      <button class="sidebar-tab" data-panel="panel-maps" title="Maps">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M9 3L3 6v15l6-3 6 3 6-3V3l-6 3-6-3zm6 13.22l-6-3V6.78l6 3v6.44z"/>
+        </svg>
+      </button>
+      <button class="sidebar-tab" data-panel="panel-global" title="Global">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Camera panel -->
+    <div id="panel-cameras" class="sidebar-panel" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search" />
+      </div>
+      <div class="tree-container">
+        <div id="camera-tree"></div>
+      </div>
+    </div>
+
+    <!-- Layouts panel -->
+    <div id="panel-layouts" class="sidebar-panel" style="display:none; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="sidebar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search" />
+      </div>
+      <div class="tree-container">
+        <div id="layout-tree"></div>
+      </div>
+    </div>
+
+    <!-- Maps panel (placeholder) -->
+    <div id="panel-maps" class="sidebar-panel" style="display:none; flex-direction:column; flex:1; align-items:center; justify-content:center; color:#4a5060; font-size:12px;">
+      No maps available
+    </div>
+
+    <!-- Global panel (placeholder) -->
+    <div id="panel-global" class="sidebar-panel" style="display:none; flex-direction:column; flex:1; align-items:center; justify-content:center; color:#4a5060; font-size:12px;">
+      Global settings
+    </div>
+  </div>
+
+  <!-- Content area -->
+  <div class="content-area">
+
+    <!-- Tab bar -->
+    <div class="tab-bar" id="tab-bar">
+      <button class="tab-add" id="tab-add" title="New layout">+</button>
+    </div>
+
+    <!-- Grid container (holds one grid per open layout) -->
+    <div id="grid-container" style="flex:1; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+      <!-- Empty state shown when no tabs are open -->
+      <div id="empty-state" class="empty-state" style="display:none;">
+        <div class="shield-bg">🛡</div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="bottom-bar">
+      <button class="bottom-panel-btn">Video Controls ∧</button>
+      <button class="bottom-panel-btn">Alarms ∧</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

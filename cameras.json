@@ -1,0 +1,18 @@
+{
+  "tree": [
+    {
+      "name": "Company",
+      "children": [
+        {
+          "name": "General Cameras",
+          "children": [
+            { "id": "cam1", "name": "Lens Camera", "src": "videos/Lens_1635916281556.mp4" },
+            { "id": "cam2", "name": "Bunny", "src": "videos/bunny.mp4" },
+            { "id": "cam3", "name": "Immervision Dewarping", "src": "videos/immervision_dewarping_h265_720p.mp4" },
+            { "id": "cam4", "name": "PTZ Camera", "src": "videos/ptz_h265.mp4" }
+          ]
+        }
+      ]
+    }
+  ]
+}
