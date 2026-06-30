@@ -48,25 +48,31 @@ The backend keeps a live ranking of active detections (score decays once per sec
 | `decay`    | Points per second the score decreases (0 = pinned)|
 | `label`    | Event description (optional)                       |
 
-### Offline (no backend)
+### Client and backend on different origins
 
-Open `dc3webclient/index.html` directly from disk (`file://`) — it falls back to replaying [`dc3webclient/demo.json`](dc3webclient/demo.json), so the demo works with zero setup.
+The server owns the camera inventory (`cameras.json`) and the video media (`videos/`) and serves them over HTTP with permissive CORS. If you host the client on a different port/host, point it at the backend in [`dc3webclient/index.html`](dc3webclient/index.html):
+
+```html
+<script>window.DC3_BACKEND = 'localhost:3001';</script>
+```
+
+This one value governs the WebSocket, the `cameras.json` fetch, and the video URLs. Left unset, the client uses the same origin (correct when the backend serves the wall). The backend is required to load camera data and play video.
 
 ## Project Structure
 
 ```
-dc3webclient/         Browser client (static)
+dc3webclient/         Browser client UI (static)
   index.html          Main video wall page (default)
   login.html          Optional login landing page
   app.js              Application logic
   styles.css          All styling
-  cameras.json        Camera tree definition
   layouts.json        Layout definitions (slot grid + AI/static types)
   demo.json           Offline AI event playback configuration
   Assets/             UI reference images
-  videos/             Sample VIRAT surveillance footage (H.264)
-server/               On-demand ranking backend (Express + WebSocket)
-  server.js           Static serving + REST API + WebSocket + decay tick
+server/               Backend: ranking API + data + media
+  server.js           Serves client/data/media + REST API + WebSocket + decay tick
+  cameras.json        Camera inventory (served at /cameras.json)
+  videos/             Sample VIRAT surveillance footage (served at /videos)
   public-control.html Manual trigger console (served at /control)
   lib/detectionStore.js  Ranking + decay state
   lib/engine.js          Swap seam for a real AI detector

@@ -13,11 +13,15 @@ const detectionStore = require('./lib/detectionStore.js');
 const engine = require('./lib/engine.js');
 
 const PORT = process.env.PORT || 3001;
-// The client lives in a sibling folder; this server only serves it + the API.
+// The client UI lives in a sibling folder. The server owns the camera inventory
+// (cameras.json) and the video media (videos/), and serves them over HTTP so the
+// client can request them from here (even when hosted on a different origin).
 const CLIENT_ROOT = path.join(__dirname, '..', 'dc3webclient');
+const CAMERAS_FILE = path.join(__dirname, 'cameras.json');
+const VIDEOS_DIR = path.join(__dirname, 'videos');
 
 // Valid camera ids, loaded once from cameras.json (flattened tree).
-const validCameraIds = loadCameraIds(path.join(CLIENT_ROOT, 'cameras.json'));
+const validCameraIds = loadCameraIds(CAMERAS_FILE);
 
 function loadCameraIds(file) {
   const ids = new Set();
@@ -37,6 +41,19 @@ function loadCameraIds(file) {
 
 const app = express();
 app.use(express.json());
+
+// Allow a separately-hosted client to fetch data/media cross-origin.
+app.use((req, res, next) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
+// Server-owned data + media (the client requests these from here).
+app.get('/cameras.json', (_req, res) => res.sendFile(CAMERAS_FILE));
+app.use('/videos', express.static(VIDEOS_DIR));
 
 // ─── REST API ─────────────────────────────────────────────────────────────────
 app.post('/api/trigger', (req, res) => {
@@ -80,7 +97,7 @@ app.get('/control', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public-control.html'));
 });
 
-// Serve the client (index.html = the wall, login.html, app.js, videos/, etc.)
+// Serve the client UI (index.html = the wall, login.html, app.js, styles.css, …).
 app.use(express.static(CLIENT_ROOT));
 
 // ─── HTTP + WebSocket ─────────────────────────────────────────────────────────
