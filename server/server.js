@@ -98,7 +98,8 @@ app.get('/control', (_req, res) => {
 });
 
 // Serve the client UI (index.html = the wall, login.html, app.js, styles.css, …).
-app.use(express.static(CLIENT_ROOT));
+//app.use(express.static(CLIENT_ROOT));
+app.use('/dc3webclient', express.static(CLIENT_ROOT));
 
 // ─── HTTP + WebSocket ─────────────────────────────────────────────────────────
 const server = http.createServer(app);
@@ -126,6 +127,6 @@ setInterval(() => {
 
 server.listen(PORT, () => {
   console.log(`Video-wall backend on http://localhost:${PORT}`);
-  console.log(`  Wall:    http://localhost:${PORT}/`);
+  console.log(`  Wall:    http://localhost:${PORT}/dc3webclient`);
   console.log(`  Control: http://localhost:${PORT}/control`);
 });
