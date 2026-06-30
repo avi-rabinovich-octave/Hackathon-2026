@@ -9,8 +9,8 @@ let draggedCameraId = null;
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 async function init() {
   const [camData, layoutData] = await Promise.all([
-    fetch('cameras.json').then(r => r.json()),
-    fetch('layouts.json').then(r => r.json())
+    fetch(backendUrl('cameras.json')).then(r => r.json()), // server-owned inventory
+    fetch('layouts.json').then(r => r.json())              // client-owned UI config
   ]);
 
   cameraTree = camData.tree;
@@ -345,7 +345,7 @@ function assignCameraToSlot(cameraId, slot, { score = null, label = null, decay 
   video.muted = true;
   video.loop = true;
   video.playsInline = true;
-  video.src = camera.src;
+  video.src = backendUrl(camera.src); // media is served by the backend
   video.play().catch(() => {});
   slot.appendChild(video);
 
@@ -450,20 +450,31 @@ async function runDemo() {
 let ws = null;
 let latestRanked = [];
 
-// Backend WebSocket endpoint.
+// Backend location. The server owns the data (cameras.json) and media (videos/),
+// the ranking API, and the WebSocket. These helpers point the client at it.
 // - Default (unset): same origin as the page — correct when the backend serves
 //   the wall (http://<host>:<port>/).
 // - Different port/host: set window.DC3_BACKEND before app.js loads, e.g. in
 //   index.html:  <script>window.DC3_BACKEND = 'localhost:3001';</script>
-//   Accepts 'host:port', 'http(s)://host:port', or 'ws(s)://host:port'.
-function backendWsUrl() {
+//   Accepts 'host:port' or 'http(s)://host:port'.
+// HTTP origin of the backend, or '' for same origin (relative URLs).
+function backendOrigin() {
   const cfg = window.DC3_BACKEND;
-  if (cfg) {
-    if (/^wss?:\/\//i.test(cfg)) return cfg;
-    const host = cfg.replace(/^https?:\/\//i, '');
-    const secure = /^https:\/\//i.test(cfg) || location.protocol === 'https:';
-    return (secure ? 'wss://' : 'ws://') + host;
-  }
+  if (!cfg) return '';
+  if (/^https?:\/\//i.test(cfg)) return cfg.replace(/\/+$/, '');
+  const secure = location.protocol === 'https:';
+  return (secure ? 'https://' : 'http://') + cfg;
+}
+
+// Resolve a backend-hosted resource path (e.g. 'cameras.json', 'videos/x.mp4').
+function backendUrl(path) {
+  const origin = backendOrigin();
+  return origin ? `${origin}/${String(path).replace(/^\/+/, '')}` : path;
+}
+
+function backendWsUrl() {
+  const origin = backendOrigin();
+  if (origin) return origin.replace(/^http/i, 'ws'); // http→ws, https→wss
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   return `${proto}://${location.host}`;
 }
