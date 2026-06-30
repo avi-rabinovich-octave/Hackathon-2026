@@ -277,13 +277,19 @@ function clearSlot(slot) {
   if (slot._decayTimer) { clearInterval(slot._decayTimer); slot._decayTimer = null; }
   slot.classList.remove('score-border-high', 'score-border-med', 'score-border-low');
   const isAi = slot.dataset.slotType === 'ai';
-  slot.innerHTML = `
-    ${isAi ? '<div class="ai-badge">AI</div>' : ''}
+  slot.innerHTML = isAi
+    ? `
+    <div class="ai-badge">AI</div>
     <div class="slot-placeholder">
-      <div class="placeholder-box ${isAi ? 'placeholder-icon' : ''}">
+      <div class="placeholder-icon">✦</div>
+      <div class="placeholder-text">AI Managed</div>
+    </div>`
+    : `
+    <div class="slot-placeholder">
+      <div class="placeholder-box">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32"><path d="M27.144 15.683v0.669c-0.002 0.637-0.337 1.226-0.884 1.553l-21.388 12.451c-1.29 0.765-1.96 0.765-2.533 0.43l-0.597-0.335c-0.532-0.318-0.866-0.886-0.884-1.505v-25.857c0.002-0.637 0.337-1.226 0.884-1.553l0.597-0.335c0.574-0.335 1.243-0.335 2.916 0.645l21.006 12.283c0.547 0.327 0.882 0.916 0.884 1.553z"/></svg>
       </div>
-      <div class="placeholder-text">${isAi ? 'AI Managed' : 'Drag and drop sensor or double click to display'}</div>
+      <div class="placeholder-text">Drag and drop sensor or double click to display</div>
     </div>`;
 
   if (!isAi) {
