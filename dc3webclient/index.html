@@ -135,6 +135,10 @@
   </div>
 </div>
 
+<!-- Backend config: only needed when the client is served on a DIFFERENT
+     host/port than the ranking backend. Leave commented when the backend
+     serves this page (same origin). Set it to the backend's host:port. -->
+<script>window.DC3_BACKEND = 'localhost:3001';</script>
 <script src="camera-icons.js"></script>
 <script src="app.js"></script>
 </body>
