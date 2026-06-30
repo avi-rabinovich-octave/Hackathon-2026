@@ -21,12 +21,21 @@ async function init() {
   renderLayoutTree(layouts, document.getElementById('layout-tree'));
   startClock();
 
-  // Auto-show main view if no login flow (wall.html)
+  // Auto-show main view if no login flow (index.html / the wall)
   if (!document.getElementById('login-view') && layouts.length > 0) {
     document.getElementById('main-view').classList.add('visible');
     openLayout(layouts[0].id);
-    runDemo();
+    startAiSource();
   }
+}
+
+// Backend drives AI slots when served over http(s); demo.json is the offline
+// fallback when the page is opened directly from disk (file://).
+function startAiSource() {
+  // Explicit backend config (window.DC3_BACKEND) always wins, even from file://.
+  if (window.DC3_BACKEND) { connectBackend(); return; }
+  if (location.protocol === 'file:' || !location.host) runDemo();
+  else connectBackend();
 }
 
 function flattenCameras(nodes) {
@@ -45,7 +54,11 @@ function showMain() {
   const loginView = document.getElementById('login-view');
   if (loginView) loginView.style.display = 'none';
   document.getElementById('main-view').classList.add('visible');
-  if (layouts.length > 0) openLayout(layouts[0].id);
+  if (layouts.length > 0) {
+    openLayout(layouts[0].id);
+    startAiSource();
+    if (latestRanked.length) renderAiState(latestRanked);
+  }
 }
 
 // ─── Camera Tree ──────────────────────────────────────────────────────────────
@@ -197,6 +210,9 @@ function activateTab(layoutId) {
 
   const empty = document.getElementById('empty-state');
   if (empty) empty.style.display = 'none';
+
+  // Map current backend detections onto the newly visible layout's AI slots.
+  if (latestRanked.length) renderAiState(latestRanked);
 }
 
 function closeTab(layoutId) {
@@ -277,13 +293,19 @@ function clearSlot(slot) {
   if (slot._decayTimer) { clearInterval(slot._decayTimer); slot._decayTimer = null; }
   slot.classList.remove('score-border-high', 'score-border-med', 'score-border-low');
   const isAi = slot.dataset.slotType === 'ai';
-  slot.innerHTML = `
-    ${isAi ? '<div class="ai-badge">AI</div>' : ''}
+  slot.innerHTML = isAi
+    ? `
+    <div class="ai-badge">AI</div>
     <div class="slot-placeholder">
-      <div class="placeholder-box ${isAi ? 'placeholder-icon' : ''}">
+      <div class="placeholder-icon">✦</div>
+      <div class="placeholder-text">AI Managed</div>
+    </div>`
+    : `
+    <div class="slot-placeholder">
+      <div class="placeholder-box">
         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32"><path d="M27.144 15.683v0.669c-0.002 0.637-0.337 1.226-0.884 1.553l-21.388 12.451c-1.29 0.765-1.96 0.765-2.533 0.43l-0.597-0.335c-0.532-0.318-0.866-0.886-0.884-1.505v-25.857c0.002-0.637 0.337-1.226 0.884-1.553l0.597-0.335c0.574-0.335 1.243-0.335 2.916 0.645l21.006 12.283c0.547 0.327 0.882 0.916 0.884 1.553z"/></svg>
       </div>
-      <div class="placeholder-text">${isAi ? 'AI Managed' : 'Drag and drop sensor or double click to display'}</div>
+      <div class="placeholder-text">Drag and drop sensor or double click to display</div>
     </div>`;
 
   if (!isAi) {
@@ -418,6 +440,88 @@ async function runDemo() {
       assignCameraToSlot(ev.cameraId, slot, { score: ev.score, label: ev.label, decay: ev.decay ?? 0 });
     }, ev.t * 1000);
   });
+}
+
+// ─── Backend-driven AI slots (WebSocket) ──────────────────────────────────────
+// The backend owns score + decay and pushes a ranked detection list once per
+// second. We render the top-K into the current layout's K AI slots. Because the
+// backend owns decay, assignments are made with decay:0 so the client-side decay
+// timer in assignCameraToSlot never arms — score motion comes from WS messages.
+let ws = null;
+let latestRanked = [];
+
+// Backend WebSocket endpoint.
+// - Default (unset): same origin as the page — correct when the backend serves
+//   the wall (http://<host>:<port>/).
+// - Different port/host: set window.DC3_BACKEND before app.js loads, e.g. in
+//   index.html:  <script>window.DC3_BACKEND = 'localhost:3001';</script>
+//   Accepts 'host:port', 'http(s)://host:port', or 'ws(s)://host:port'.
+function backendWsUrl() {
+  const cfg = window.DC3_BACKEND;
+  if (cfg) {
+    if (/^wss?:\/\//i.test(cfg)) return cfg;
+    const host = cfg.replace(/^https?:\/\//i, '');
+    const secure = /^https:\/\//i.test(cfg) || location.protocol === 'https:';
+    return (secure ? 'wss://' : 'ws://') + host;
+  }
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  return `${proto}://${location.host}`;
+}
+
+function connectBackend() {
+  // Bail only when there's no usable endpoint: file:// with no explicit config.
+  if (!window.DC3_BACKEND && (location.protocol === 'file:' || !location.host)) return;
+  ws = new WebSocket(backendWsUrl());
+  ws.onmessage = e => {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch { return; }
+    if (msg.type !== 'ranked') return;
+    latestRanked = msg.detections || [];
+    renderAiState(latestRanked);
+  };
+  // Reconnect on drop; server re-sends a snapshot on connect, so no client replay.
+  ws.onclose = ws.onerror = () => { ws = null; setTimeout(connectBackend, 2000); };
+}
+
+// AI slots of the active layout, in slot-index order.
+function getAiSlotsInOrder() {
+  const tab = openTabs.find(t => t.layoutId === activeTabId);
+  if (!tab) return [];
+  return [...tab.gridEl.querySelectorAll('.video-slot.ai-slot')]
+    .sort((a, b) => (+a.dataset.slotIndex) - (+b.dataset.slotIndex));
+}
+
+// In-place badge/score/border update — does NOT recreate the <video>.
+// Uses the same class names assignCameraToSlot produces.
+function updateSlotScore(slot, score) {
+  const cls = score >= 80 ? 'high' : score >= 55 ? 'med' : 'low';
+  const lbl = score >= 80 ? 'HIGH' : score >= 55 ? 'MED' : 'LOW';
+  const badge = slot.querySelector('.severity-badge');
+  const num = slot.querySelector('.severity-score');
+  if (badge) { badge.textContent = lbl; badge.className = `severity-badge score-${cls}`; }
+  if (num) num.textContent = score;
+  slot.classList.remove('score-border-high', 'score-border-med', 'score-border-low');
+  slot.classList.add('score-border-' + cls);
+}
+
+// Reconcile the ranked list onto the AI slots: keep playing video when the slot's
+// camera is unchanged (update score only), swap when it changes, clear when empty.
+function renderAiState(rankedList) {
+  const aiSlots = getAiSlotsInOrder();
+  const K = aiSlots.length;
+  for (let i = 0; i < K; i++) {
+    const slot = aiSlots[i];
+    const det = rankedList[i]; // may be undefined when fewer detections than slots
+    if (!det) {
+      if (slot.dataset.cameraId) clearSlot(slot);
+    } else if (slot.dataset.cameraId === det.cameraId) {
+      updateSlotScore(slot, det.score); // same camera → update only, keep video
+    } else {
+      assignCameraToSlot(det.cameraId, slot, { score: det.score, label: det.label, decay: 0 });
+    }
+  }
+  // rankedList[K..] (overflow beyond available AI slots) is intentionally dropped;
+  // a lower-ranked detection appears automatically once a higher one decays out.
 }
 
 function assignToFirstStaticSlot(cameraId) {
