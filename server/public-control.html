@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Trigger Control</title>
+<style>
+  :root {
+    --bg-dark: #15151d; --bg-panel: #30313e; --bg-slot: #242532; --bg-card: #46495d;
+    --text-primary: #f7f8f9; --text-muted: #6f6f85; --accent: #46c0bc; --accent-hover: #40adaa;
+    --danger: #ff3b6a; --high: #ff3b6a; --med: #ffb020; --low: #46c0bc;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg-dark); color: var(--text-primary);
+    font-family: "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh;
+  }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--bg-panel); flex: 0 0 auto; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header small { color: var(--text-muted); font-size: 12px; }
+  .layout { flex: 1 1 auto; display: flex; min-height: 0; }
+  .sidebar { flex: 0 0 360px; padding: 18px; overflow-y: auto; border-right: 1px solid var(--bg-panel); }
+  .preview { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; background: #000; }
+  .preview-bar { flex: 0 0 auto; padding: 8px 14px; background: var(--bg-panel); font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+  .preview-bar a { color: var(--accent); text-decoration: none; }
+  iframe { flex: 1 1 auto; width: 100%; border: 0; background: #000; }
+
+  .card { background: var(--bg-panel); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: 11px; color: var(--text-muted); margin: 12px 0 5px; text-transform: uppercase; letter-spacing: .04em; }
+  label:first-of-type { margin-top: 0; }
+  select, input[type=text], input[type=number] {
+    width: 100%; background: var(--bg-slot); border: 1px solid var(--bg-card); border-radius: 6px;
+    color: var(--text-primary); padding: 9px 11px; font-size: 14px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  .score-readout { font-size: 24px; font-weight: 700; }
+  .sev { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; vertical-align: middle; margin-left: 6px; }
+  .sev.HIGH { background: var(--high); color: #fff; }
+  .sev.MED  { background: var(--med); color: #15151d; }
+  .sev.LOW  { background: var(--low); color: #15151d; }
+  button {
+    width: 100%; margin-top: 14px; padding: 11px; border: none; border-radius: 6px; cursor: pointer;
+    font-size: 14px; font-weight: 600; background: var(--accent); color: #15151d;
+  }
+  button:hover { background: var(--accent-hover); }
+  button.secondary { background: transparent; border: 1px solid var(--bg-card); color: var(--text-primary); }
+  button.secondary:hover { background: var(--bg-card); }
+  #msg { min-height: 16px; font-size: 12px; margin-top: 8px; }
+  #msg.ok { color: var(--low); } #msg.err { color: var(--danger); }
+
+  .ranking-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--bg-slot); }
+  th { color: var(--text-muted); font-weight: 500; font-size: 11px; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--bg-slot); }
+  .empty { color: var(--text-muted); font-size: 13px; padding: 8px; }
+  .rm { width: auto; margin: 0; padding: 2px 8px; font-size: 12px; background: transparent; border: 1px solid var(--bg-card); color: var(--text-muted); border-radius: 4px; }
+  .rm:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>AI Trigger Control</h1>
+    <small>Insert detections on the fly — the wall on the right updates live. Click a row to load it back into the form.</small>
+  </header>
+
+  <div class="layout">
+    <div class="sidebar">
+      <div class="card">
+        <label for="camera">Camera</label>
+        <select id="camera"></select>
+
+        <label for="score">Score: <span id="scoreVal" class="score-readout">85</span><span id="scoreSev" class="sev HIGH">HIGH</span></label>
+        <input type="range" id="score" min="0" max="100" value="85" />
+
+        <div class="row">
+          <div>
+            <label for="decay">Decay (pts/sec)</label>
+            <input type="number" id="decay" min="0" max="100" value="3" />
+          </div>
+          <div>
+            <label for="label">Label</label>
+            <input type="text" id="label" placeholder="Unauthorized access" value="Unauthorized access" />
+          </div>
+        </div>
+
+        <button id="trigger">Trigger detection</button>
+        <button id="clear" class="secondary">Clear all</button>
+        <div id="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="ranking-title">Active ranking (live)</div>
+        <table>
+          <thead><tr><th>#</th><th>Camera</th><th>Score</th><th>Severity</th><th></th></tr></thead>
+          <tbody id="stateBody"><tr><td colspan="5" class="empty">No active detections.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="preview-bar">
+        <span>Live client preview — <strong>the wall</strong></span>
+        <span><a href="/" target="_blank">open in new tab ↗</a> &nbsp;·&nbsp; <a href="#" id="reload">reload</a></span>
+      </div>
+      <iframe id="wall" src="/" title="Video wall"></iframe>
+    </div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sevFor = s => s >= 80 ? 'HIGH' : s >= 55 ? 'MED' : 'LOW';
+let camNames = {};
+
+// Populate the camera dropdown from cameras.json (same origin).
+(async () => {
+  try {
+    const data = await fetch('cameras.json').then(r => r.json());
+    const cams = [];
+    (function walk(nodes){ for (const n of nodes||[]) { n.children ? walk(n.children) : cams.push(n); } })(data.tree);
+    $('camera').innerHTML = cams.map(c => `<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+    cams.forEach(c => { camNames[c.id] = c.name; });
+  } catch { $('camera').innerHTML = '<option value="">cameras.json not found</option>'; }
+})();
+
+function refreshScore() {
+  const s = +$('score').value;
+  $('scoreVal').textContent = s;
+  const sev = sevFor(s);
+  $('scoreSev').textContent = sev;
+  $('scoreSev').className = 'sev ' + sev;
+}
+$('score').addEventListener('input', refreshScore);
+refreshScore();
+
+function flash(text, ok) {
+  const m = $('msg'); m.textContent = text; m.className = ok ? 'ok' : 'err';
+  setTimeout(() => { if (m.textContent === text) { m.textContent = ''; m.className = ''; } }, 4000);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+}
+
+$('trigger').addEventListener('click', async () => {
+  const body = { cameraId: $('camera').value, score: +$('score').value, decay: +$('decay').value, label: $('label').value };
+  try {
+    const { ok, data } = await api('/api/trigger', body);
+    if (ok) flash(`Triggered ${body.cameraId} @ ${body.score} (${sevFor(body.score)})`, true);
+    else flash(data.error || 'Trigger failed', false);
+  } catch (e) { flash('Request failed: ' + e.message, false); }
+});
+
+$('clear').addEventListener('click', async () => {
+  try { await api('/api/clear'); flash('Cleared all detections', true); }
+  catch (e) { flash('Request failed: ' + e.message, false); }
+});
+
+async function removeOne(cameraId, ev) {
+  ev.stopPropagation();
+  try { await api('/api/remove', { cameraId }); flash(`Removed ${cameraId}`, true); }
+  catch (e) { flash('Request failed: ' + e.message, false); }
+}
+
+// Click a ranking row to load it back into the form for a quick re-trigger.
+function loadIntoForm(d) {
+  $('camera').value = d.cameraId;
+  $('score').value = d.score;
+  $('label').value = d.label || '';
+  refreshScore();
+}
+
+$('reload').addEventListener('click', e => { e.preventDefault(); $('wall').src = $('wall').src; });
+
+// Live ranking view over the same WebSocket the wall uses.
+function connectWs() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(proto + '://' + location.host);
+  ws.onmessage = e => {
+    let msg; try { msg = JSON.parse(e.data); } catch { return; }
+    if (msg.type !== 'ranked') return;
+    const body = $('stateBody');
+    if (!msg.detections.length) { body.innerHTML = '<tr><td colspan="5" class="empty">No active detections.</td></tr>'; return; }
+    body.innerHTML = '';
+    msg.detections.forEach((d, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${i + 1}</td><td>${camNames[d.cameraId] || d.cameraId}</td><td>${d.score}</td>` +
+        `<td><span class="sev ${d.severity}">${d.severity}</span></td><td></td>`;
+      tr.addEventListener('click', () => loadIntoForm(d));
+      const rm = document.createElement('button');
+      rm.className = 'rm'; rm.textContent = '✕'; rm.title = 'Remove';
+      rm.addEventListener('click', ev => removeOne(d.cameraId, ev));
+      tr.lastElementChild.appendChild(rm);
+      body.appendChild(tr);
+    });
+  };
+  ws.onclose = () => setTimeout(connectWs, 2000);
+}
+connectWs();
+</script>
+</body>
+</html>
