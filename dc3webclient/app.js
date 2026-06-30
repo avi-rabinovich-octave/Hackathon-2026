@@ -159,12 +159,15 @@ function renderLayoutTree(layouts, container) {
 }
 
 // ─── Layout Tabs & Grid ───────────────────────────────────────────────────────
-function openLayout(layoutId) {
+// Build a tab + grid for a layout and register it in openTabs, WITHOUT switching
+// to it or triggering an AI re-render. Returns the new tab object (or the existing
+// one if already open). Used both by openLayout and the AI overflow logic.
+function createTab(layoutId) {
   const existing = openTabs.find(t => t.layoutId === layoutId);
-  if (existing) { activateTab(layoutId); return; }
+  if (existing) return existing;
 
   const layout = layouts.find(l => l.id === layoutId);
-  if (!layout) return;
+  if (!layout) return null;
 
   const tabBar = document.getElementById('tab-bar');
   const gridContainer = document.getElementById('grid-container');
@@ -197,7 +200,15 @@ function openLayout(layoutId) {
   }
   gridContainer.appendChild(grid);
 
-  openTabs.push({ layoutId, tabEl: tab, gridEl: grid });
+  const tabObj = { layoutId, tabEl: tab, gridEl: grid };
+  openTabs.push(tabObj);
+  return tabObj;
+}
+
+function openLayout(layoutId) {
+  if (!openTabs.find(t => t.layoutId === layoutId)) {
+    if (!createTab(layoutId)) return;
+  }
   activateTab(layoutId);
 }
 
@@ -212,7 +223,8 @@ function activateTab(layoutId) {
   if (empty) empty.style.display = 'none';
 
   // Map current backend detections onto the newly visible layout's AI slots.
-  if (latestRanked.length) renderAiState(latestRanked);
+  // Suppressed when called from within renderAiState (it renders explicitly).
+  if (!suppressAiRender && latestRanked.length) renderAiState(latestRanked);
 }
 
 function closeTab(layoutId) {
@@ -449,6 +461,7 @@ async function runDemo() {
 // timer in assignCameraToSlot never arms — score motion comes from WS messages.
 let ws = null;
 let latestRanked = [];
+let suppressAiRender = false; // guards activateTab→renderAiState reentrancy
 
 // Backend location. The server owns the data (cameras.json) and media (videos/),
 // the ranking API, and the WebSocket. These helpers point the client at it.
@@ -494,9 +507,8 @@ function connectBackend() {
   ws.onclose = ws.onerror = () => { ws = null; setTimeout(connectBackend, 2000); };
 }
 
-// AI slots of the active layout, in slot-index order.
-function getAiSlotsInOrder() {
-  const tab = openTabs.find(t => t.layoutId === activeTabId);
+// AI slots of a given tab's grid, in slot-index order.
+function getAiSlotsForTab(tab) {
   if (!tab) return [];
   return [...tab.gridEl.querySelectorAll('.video-slot.ai-slot')]
     .sort((a, b) => (+a.dataset.slotIndex) - (+b.dataset.slotIndex));
@@ -515,14 +527,13 @@ function updateSlotScore(slot, score) {
   slot.classList.add('score-border-' + cls);
 }
 
-// Reconcile the ranked list onto the AI slots: keep playing video when the slot's
-// camera is unchanged (update score only), swap when it changes, clear when empty.
-function renderAiState(rankedList) {
-  const aiSlots = getAiSlotsInOrder();
-  const K = aiSlots.length;
-  for (let i = 0; i < K; i++) {
-    const slot = aiSlots[i];
-    const det = rankedList[i]; // may be undefined when fewer detections than slots
+// Reconcile a slice of the ranked list onto a set of AI slots: keep playing video
+// when the slot's camera is unchanged (update score only), swap when it changes,
+// clear when there's no detection for that slot.
+function renderIntoSlots(slots, dets) {
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i];
+    const det = dets[i]; // may be undefined when fewer detections than slots
     if (!det) {
       if (slot.dataset.cameraId) clearSlot(slot);
     } else if (slot.dataset.cameraId === det.cameraId) {
@@ -531,8 +542,62 @@ function renderAiState(rankedList) {
       assignCameraToSlot(det.cameraId, slot, { score: det.score, label: det.label, decay: 0 });
     }
   }
-  // rankedList[K..] (overflow beyond available AI slots) is intentionally dropped;
-  // a lower-ranked detection appears automatically once a higher one decays out.
+}
+
+// Render the ranked detections across layouts. The primary layout (the active
+// non-overflow layout) shows the top detections. When more detections arrive than
+// it has AI slots, the first layout flagged `aiOverflowLayout` is opened and shows
+// the overflow — i.e. the stream(s) that couldn't get a free slot in the primary.
+function renderAiState(rankedList) {
+  if (!openTabs.length) return;
+
+  const overflowDef = layouts.find(l => l.aiOverflowLayout);
+  const overflowId = overflowDef ? overflowDef.id : null;
+
+  // Primary = the active layout, unless the active layout IS the overflow layout
+  // (e.g. we just switched to it), in which case use the first non-overflow tab.
+  let primaryTab = openTabs.find(t => t.layoutId === activeTabId) || openTabs[0];
+  if (overflowId && primaryTab.layoutId === overflowId) {
+    primaryTab = openTabs.find(t => t.layoutId !== overflowId) || primaryTab;
+  }
+
+  const primarySlots = getAiSlotsForTab(primaryTab);
+  const K1 = primarySlots.length;
+  renderIntoSlots(primarySlots, rankedList.slice(0, K1));
+
+  const overflow = rankedList.slice(K1);
+  const canOverflow = overflowId && primaryTab.layoutId !== overflowId;
+
+  if (canOverflow && overflow.length > 0) {
+    // All primary AI slots are filled and extra streams remain → open the overflow
+    // layout (first time only) and render the extras into its AI slots.
+    let oTab = openTabs.find(t => t.layoutId === overflowId);
+    const firstOpen = !oTab;
+    if (!oTab) { oTab = createTab(overflowId); if (oTab) oTab._autoOpened = true; }
+    if (oTab) {
+      const oSlots = getAiSlotsForTab(oTab);
+      renderIntoSlots(oSlots, overflow.slice(0, oSlots.length));
+      if (overflow.length > oSlots.length) {
+        console.warn(`AI overflow: ${overflow.length - oSlots.length} stream(s) beyond the overflow layout's ${oSlots.length} slots were dropped.`);
+      }
+      if (firstOpen) { // show the overflow layout once, without recursing into render
+        suppressAiRender = true;
+        activateTab(overflowId);
+        suppressAiRender = false;
+      }
+    }
+  } else if (overflowId) {
+    // No overflow needed. If the overflow layout was auto-opened, close it and fall
+    // back to the primary; if the user opened it manually, just clear its AI slots.
+    const oTab = openTabs.find(t => t.layoutId === overflowId);
+    if (oTab && oTab._autoOpened) {
+      suppressAiRender = true;
+      closeTab(overflowId);
+      suppressAiRender = false;
+    } else if (oTab) {
+      getAiSlotsForTab(oTab).forEach(s => { if (s.dataset.cameraId) clearSlot(s); });
+    }
+  }
 }
 
 function assignToFirstStaticSlot(cameraId) {
