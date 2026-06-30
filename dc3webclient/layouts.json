@@ -1,6 +1,6 @@
 [
 {
-    "id": "l2",
+    "id": "l1",
     "name": "3X3",
     "rows": 3,
     "cols": 3,
@@ -17,7 +17,7 @@
     ]
   },
 {
-    "id": "l1",
+    "id": "l2",
     "name": "2X2",
     "rows": 2,
     "cols": 2,
@@ -29,26 +29,27 @@
     ]
   },
 {
-    "id": "l0",
-    "name": "3X3",
+    "id": "l3",
+    "name": "AI 3X3",
     "rows": 3,
     "cols": 3,
+    "aiOverflowLayout": true,
     "slots": [
       { "index": 0, "type": "ai" },
       { "index": 1, "type": "ai" },
       { "index": 2, "type": "ai" },
-      { "index": 3, "type": "static" },
-      { "index": 4, "type": "static" },
-      { "index": 5, "type": "static" },
-      { "index": 6, "type": "static" },
-      { "index": 7, "type": "static" },
-      { "index": 8, "type": "static" }  
+      { "index": 3, "type": "ai" },
+      { "index": 4, "type": "ai" },
+      { "index": 5, "type": "ai" },
+      { "index": 6, "type": "ai" },
+      { "index": 7, "type": "ai" },
+      { "index": 8, "type": "ai" }  
 ]  
   },
   
 
   {
-    "id": "l3",
+    "id": "l4",
     "name": "1X2",
     "rows": 1,
     "cols": 2,
